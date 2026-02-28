@@ -1,0 +1,39 @@
+[submodule "lib/cmdlinecpp"]
+	path = lib/cmdlinecpp
+	url = https://github.com/onepointerT/libcmdlinecpp.git
+	tag = v0.1.2
+[submodule "lib/logcpp"]
+	path = lib/logcpp
+	url = https://github.com/onepointerT/liblogcpp.git
+[submodule "lib/dale"]
+	path = lib/dale
+	url = https://github.com/tomhrr/dale.git
+[submodule "lib/mako"]
+	path = lib/mako
+	url = https://github.com/sqlalchemy/mako.git
+[submodule "lib/hy"]
+	path = lib/hy
+	url = https://github.com/hylang/hy.git
+[submodule "lib/femtolisp"]
+	path = lib/femtolisp
+	url = https://github.com/JeffBezanson/femtolisp.git
+[submodule "lib/tslint"]
+	path = lib/tslint
+	url = https://github.com/palantir/tslint.git
+[submodule "lib/llvm"]
+	path = lib/llvm
+	url = https://github.com/intel/llvm.git
+[submodule "lib/libffi"]
+	path = lib/libffi
+	url = https://github.com/libffi/libffi.git
+[submodule "lib/cacao"]
+	path = lib/cacao
+	url = https://github.com/onepointerT/cacao.git
+[submodule "lib/LuaJIT"]
+	path = lib/LuaJIT
+	url = https://github.com/LuaJIT/LuaJIT.git
+	tag = v2.1
+[submodule "lib/mako"]
+	path = lib/mako
+	url = https://github.com/sqlalchemy/mako.git
+	tag = rel_1_1

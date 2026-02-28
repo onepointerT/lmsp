@@ -24,9 +24,12 @@ class Lexer {
 template< const std::string* LangName, class LanguageDefinition, class DerivedClass >
 class Parser {
 protected:
-    friend class Parser< LanguageDefinition, DerivedClass >;
+    friend class Parser< LangName, LanguageDefinition, DerivedClass >;
 
     DerivedClass& specialized;
+
+    typedef Parser< typename LangName, LanguageDefinition, DerivedClass > ParserType;
+    typedef DerivedClass ParserSelfClass;
 
 public:
     const LanguageDefinition& lang;

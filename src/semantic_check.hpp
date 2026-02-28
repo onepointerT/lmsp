@@ -47,7 +47,7 @@ public:
 
     SemanticCheck( AnyTypeMap* plug_ins = nullptr );
 
-    virtual bool check( const CodeSemantics csem ) = 0;
+    virtual bool check_semantics( const CodeSemantics csem ) = 0;
     virtual bool only_valid_elements( const CodeSemantics csem ) = 0;
 };
 

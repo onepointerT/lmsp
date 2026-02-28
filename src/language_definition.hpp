@@ -27,6 +27,7 @@ typedef enum {
     CompilerLang,
     Functional,
     Types,
+    FunctionalSemantics,
     Grammar,
     Sequential,
     Definitional,
