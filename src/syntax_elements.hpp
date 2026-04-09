@@ -8,8 +8,11 @@
 #include <string>
 #include <string_view>
 
+#include "cacao_parse.hpp"
+
 #include "language_definition.hpp"
 #include "parser.hpp"
+#include "regex.hpp"
 #include "tree_lmsp.hpp"
 
 namespace lmsp {
@@ -107,7 +110,7 @@ public:
         }
     };
 
-    class SyntaxElement
+    class SyntaxElement final
         :   public Delimiter
         ,   public std::deque< Atomic >
     {
@@ -121,9 +124,10 @@ public:
         Node& start;
         
         Atomic element;
+        std::string name;
 
         SyntaxElement( const std::string delimiter_lhs, const std::string delimiter_rhs
-                     , const Atomic content, const Node* parent = nullptr
+                     , const Atomic content, const std::string elem_name, const Node* parent = nullptr
                      , SyntaxElement* previous = nullptr, SyntaxElement* next = nullptr )
             :   Delimiter( delimiter_lhs, delimiter_rhs )
             ,   std::deque< Atomic >()
@@ -132,11 +136,17 @@ public:
             ,   next( next )
             ,   start( *new Node(content) )
             ,   element( content )
+            ,   name( elem_name )
         {}
+
+        virtual static const RegexLMSP::Match makeStrTemplate() {
+            std::string* tmpl = new std::string();
+        }
 
         template< const std::string* LangName, class LanguageDefinition >
         class Parser
             :   public lmsp::Parser< LangName, LanguageDefinition, SyntaxElement::Parser< LangName, LanguageDefinition > >
+            ,   public cacao::Parse
         {
         protected:
             friend class lmsp::Parser< LangName, LanguageDefinition, SyntaxElement::Parser< LangName, LanguageDefinition > >;
@@ -192,7 +202,10 @@ public:
 
     typedef typename TreeLMSP::Diagraph< SyntaxElements::Delimiter > SyntaxDiagraph;
 
-    class DependencyGraph
+    // Forward declaration
+    class StructuredSyntax;
+
+    class DependencyGraph final
     {
     public:
         using SyntaxDiagraph::NodeType::EdgeType;
@@ -202,7 +215,10 @@ public:
         typedef typename NodingRoute::Way Way;
         typedef std::pair< unsigned int, Way* > WayPair;
 
-        class Node
+        // Forward declaration
+        class ElementTree;
+
+        class Node final
             :   public SyntaxDiagraph::NodeType
         {
         public:            
@@ -273,7 +289,8 @@ public:
                 return true;
             }
 
-            int is_dependency( const NodeType::NodeContentType& content ) {
+            template< class DependencyType = StructuredSyntax >
+            int is_dependency( const NodeType::NodeContentType& content, const ElementTree<DependencyType>* etree = nullptr ) {
                 // TODO
             }
         };
@@ -286,6 +303,7 @@ public:
                 :   public std::list< SyntaxElement >
                 ,   public Delimiter
                 ,   public Atomic
+                ,   protected cacao::Parse
             {
             public:
                 const CodeText code;
@@ -330,6 +348,22 @@ public:
                         this->parse_elements( syntax );
                     }
                 }
+
+                template< class EType = typename DependencyGraph::Node >
+                virtual Analyzer( const CodeText code_portion, ElementTree<EType>& etree );
+
+                template<>
+                virtual Analyzer( const CodeText code_portion, ElementTree<EType>& etree )
+                    :   std::list< SyntaxElement >()
+                    ,   Delimiter()
+                    ,   Atomic()
+                {
+                    ElementTree<typename DependencyGraph::Node> code_structured_matching();
+
+                    // TODO:
+                }
+
+
             };
 
             Analyzer* analyze;
@@ -348,7 +382,49 @@ public:
 
         
 
-        class ElementTree {};
+        template< class NodeContentType >
+        class ElementTree final
+            :   DependencyGraph::NodeType
+        {
+        public:
+            typedef typename DependencyGraph::NodeType NodeType;
+
+            template< const std::string* language = LangName >
+            static SyntaxElement& make_syntax_element(
+                                        const CodeText code_portion
+                                      , const StructuredSyntax<language> ssyntax
+            );
+
+            template<>
+            static SyntaxElement& make_syntax_element(
+                                        const CodeText code_portion
+                                      , const StructuredSyntax<Language> ssyntax
+            ) {
+                SyntaxElement* se = new SyntaxElement( "", "", "", Language->c_str() );
+
+                if ( ! ssyntax.test( code_portion ) ) return *se;
+
+                
+
+
+                cacao::Parse& parse = *new cacao::Parse(  code_portion )
+
+                return *se;
+            }
+
+            static NodeType& make_tree( const SyntaxElement& syntax ) {
+                
+            }
+
+        public:
+
+            ElementTree( const CodeText code_portion, SyntaxElement& syntax);
+            ElementTree( const SyntaxElement& syntax );
+            ElementTree( const NodeType& root_node );
+
+
+        };
+
         class SyntaxIntrospection {};
     };
 
